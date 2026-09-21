@@ -1,13 +1,26 @@
-# i.MX Surround View
+# NXP Application Code Hub
+[<img src="https://mcuxpresso.nxp.com/static/icon/nxp-logo-color.svg" width="100"/>](https://www.nxp.com)
 
-<!----- Boards ----->
-[![License badge](https://img.shields.io/badge/License-BSD_3_Clause-red)](./BSD_3_Clause.txt) [![Board badge](https://img.shields.io/badge/Board-i.MX_95-blue)](https://www.nxp.com/products/processors-and-microcontrollers/arm-processors/i-mx-applications-processors/i-mx-9-processors/i-mx-95-applications-processor-family-high-performance-safety-enabled-platform-with-eiq-neutron-npu:iMX95)
-![Language badge](https://img.shields.io/badge/Language-C++-yellow) ![Category badge](https://img.shields.io/badge/Category-Multimedia-green)
+## i.MX Surround View
 
 The NXP Surround View System is a technology which provides a 360-degree wraparound a view that can be used for automotive, industrial, and consumer use cases. Providing a 360-degree view assists the driver of an automobile in parking the vehicle safely. Industrial and consumer use cases include building, store and home views of the surrounding property or interior of key rooms for both security, safety and key retail use cases such as customer counting.
 
+#### Boards: IMX95LPD5EVK-19, IMX95LP4XEVK-15
+#### Categories: Graphics, Vision
+#### Peripherals: VIDEO
+#### Toolchains: GCC / Yocto
 
-## 1 Software Overview
+## Table of Contents
+1. [Software](#step1)
+2. [Hardware](#step2)
+3. [Setup](#step3)
+4. [Results](#step4)
+5. [FAQs](#step5) 
+6. [Support](#step6)
+7. [Release Notes](#step7)
+
+## 1. Software<a name="step1"></a>
+
 
 >**NOTE:** Evaluated on BSP LF-6.6.52_2.2.0.
 
@@ -28,11 +41,11 @@ GPU frequency       | 1 GHZ
 
 There are 3 applications in this demo:
 
-  ![test](App/Content/image/surround_view_system_architect.jpg)
+  ![system_architect](images/surround_view_system_architect.jpg)
 
 Perform Lens calibration and system calibration to get intrinsic parameter of cameras and extrinsic parameter. 
 
-  ![test](App/Content/image/surround_view_software.jpg)
+  ![SoftwareSequence](images/SoftwareSequence.svg)
 
 ###  1. Lens capture application:
 For a proper lens (intrinsic camera) calibration, the image capturing for each separate camera must be done first.
@@ -65,7 +78,7 @@ OpenGL ES library is used for rendering.
 
 There are 2 input types in this demo, camera input and video input, camera input uses 4 fisheye cameras, video input uses 4 clips of video instead of real cameras.
 
-## 2 Hardware Overview
+## 2. Hardware<a name="step2"></a>
 
 The surround view system uses 4 fisheye cameras and displays a 360° output view. It uses a Serializer-Deserializer to interface with the cameras and uses LVDS or MIPI DSI to display the output onto a screen (1080p).
 
@@ -82,12 +95,11 @@ De-serializer Board convert board                 | :white_check_mark:
 USB Mouse                                         | :white_check_mark: 
 USB Keyboard                                      | :white_check_mark: 
 
-
-## 3 Setup
+## 3. Setup<a name="step3"></a>
 
 ### 1 Setup the hardware connection
 
-  ![test](App/Content/image/surround_view_hardware_connection.jpg)
+  ![Hardware Connection](images/HardwareConnection.jpg)
 
 ### 2 Choose the correct device tree
 In this demo, choose imx95-19x19-evk-ox03c10-isp-it6263-lvds0.dtb
@@ -140,18 +152,20 @@ Steps for compiling and running the SV3D project on i.MX target board:
   In this demo, an enclosure printed by 3D printer is used to fix the camera positions.
   If you don’t have this enclosure, you need to find a way to fix the camera.
 
-  ![test](App/Content/image/surround_view_enclosure.jpg)
+  ![CameraStand](images/CameraStand.jpg)
 
-## 4 Results
+
+## 4. Results<a name="step4"></a>
+
   Here is the demo using camera input:
   
-  ![test](App/Content/image/output_camera.gif)
+  ![output_camera](images/output_camera.gif)
 
   Demo using video input:
   
-  ![test](App/Content/image/output_video.gif)
+  ![output_video](images/output_video.gif)
 
-## 5 Known issue
+## 5. FAQs<a name="step5"></a>
 This demo requires aligning 4 camera previews, in L6.6.52, libcamera don't support the configuration of the camera orientation.
 We can change the sensor driver to ajust the camera orientation:
 
@@ -163,7 +177,33 @@ drivers/media/i2c/ox03c10.c
 
 libcamera will support camera orientation configuration in the future release.
 
-## 6. Release Notes
+## 6. Support<a name="step6"></a>
+
+#### Project Metadata
+
+<!----- Boards ----->
+[![Board badge](https://img.shields.io/badge/Board-i.MX_95-blue)](https://www.nxp.com/products/processors-and-microcontrollers/arm-processors/i-mx-applications-processors/i-mx-9-processors/i-mx-95-applications-processor-family-high-performance-safety-enabled-platform-with-eiq-neutron-npu:iMX95)
+
+<!----- Categories ----->
+[![Category badge](https://img.shields.io/badge/Category-GRAPHICS-yellowgreen)](https://mcuxpresso.nxp.com/appcodehub?category=graphics)
+[![Category badge](https://img.shields.io/badge/Category-VISION-yellowgreen)](https://mcuxpresso.nxp.com/appcodehub?category=vision)
+
+<!----- Peripherals ----->
+[![Peripheral badge](https://img.shields.io/badge/Peripheral-VIDEO-yellow)](https://mcuxpresso.nxp.com/appcodehub?peripheral=video)
+
+<!----- Toolchains ----->
+[![Toolchain badge](https://img.shields.io/badge/Toolchain-GCC-orange)](https://mcuxpresso.nxp.com/appcodehub?toolchain=gcc)
+
+Questions regarding the content/correctness of this example can be entered as Issues within this GitHub repository.
+
+>**Note**: For more general technical questions regarding NXP Microcontrollers and the difference in expected functionality, enter your questions on the [NXP Community Forum](https://community.nxp.com/)
+
+[![Follow us on Youtube](https://img.shields.io/badge/Youtube-Follow%20us%20on%20Youtube-red.svg)](https://www.youtube.com/NXP_Semiconductors)
+[![Follow us on LinkedIn](https://img.shields.io/badge/LinkedIn-Follow%20us%20on%20LinkedIn-blue.svg)](https://www.linkedin.com/company/nxp-semiconductors)
+[![Follow us on Facebook](https://img.shields.io/badge/Facebook-Follow%20us%20on%20Facebook-blue.svg)](https://www.facebook.com/nxpsemi/)
+[![Follow us on Twitter](https://img.shields.io/badge/X-Follow%20us%20on%20X-black.svg)](https://x.com/NXP)
+
+## 7. Release Notes<a name="step7"></a>
 
 Version | Description                         | Date                           | tag
 ---     | ---                                 | ---                            | --- 
