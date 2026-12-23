@@ -13,16 +13,17 @@ namespace {
 static const char* IPS = "IPS";
 }
 
-ObjectDetection::ObjectDetection(uint32_t cameraCount, std::shared_ptr<View> view, uint32_t maxIPS, std::shared_ptr<Performances> performances)
+ObjectDetection::ObjectDetection(uint32_t cameraCount, std::shared_ptr<Viewport> viewport, uint32_t maxIPS, std::shared_ptr<Performances> performances)
     : mCameraCount(cameraCount)
-    , mView(view)
+    , mViewport(viewport)
     , mThreshold(0.65f)
     , mThread()
     , mMaxIPS(maxIPS)
     , mPerformances(performances)
 {
-    mWidth = mView->GetWidth();
-    mHeight = mView->GetHeight();
+    mWidth = mViewport->GetWidth();
+    mHeight = mViewport->GetHeight();
+    mQuad.LoadQuad();
 
     // Use 2 pools of input buffers
     mFreeMutex.lock();
@@ -126,13 +127,13 @@ void ObjectDetection::SetTextures(std::vector<std::shared_ptr<Texture>> textures
         mFreeMutex.unlock();
 
         LogDebug("SetTextures on %p", pool);
-        mView->ViewportFull();
+        mViewport->SetFull();
 
         for (int camera = 0; camera < mCameraCount; ++camera) {
             if (std::shared_ptr<Texture> texture = textures[camera]; texture != nullptr) {
                 glDisable(GL_DEPTH_TEST);
                 glDisable(GL_BLEND);
-                mView->BindFramebuffer(mDefisheyeFbo[camera]);
+                Graphics::BindFramebuffer(mDefisheyeFbo[camera]);
                 ProgramTexturedQuad& program = texture->IsExternalOES() ? mProgramQuadExt : mProgramQuad;
                 program.Use();
                 program.SetGain(1.0f);
@@ -159,12 +160,12 @@ std::vector<std::shared_ptr<Texture>> ObjectDetection::GetBoxesTextures()
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);
             glBlendEquation(GL_MAX);
-            mView->BindFramebuffer(mBoxesFbos[camera]);
-            mView->Clear(0.0f, 0.0f, 0.0f, 0.0f);
+            Graphics::BindFramebuffer(mBoxesFbos[camera]);
+            Graphics::Clear(0.0f, 0.0f, 0.0f, 0.0f);
             mBoxQuadProgram.Use();
             for (auto object : mDetectedObjects[camera]) {
                 mBoxQuadProgram.SetGain(object.Box);
-                mView->RenderQuad();
+                mQuad.Render();
             }
         }
         glBlendEquation(GL_FUNC_ADD);
@@ -173,31 +174,31 @@ std::vector<std::shared_ptr<Texture>> ObjectDetection::GetBoxesTextures()
     return mBoxesTextures;
 }
 
-void ObjectDetection::RenderQuads(std::vector<std::shared_ptr<Texture>> textures, std::shared_ptr<View> view)
+void ObjectDetection::RenderQuads(std::vector<std::shared_ptr<Texture>> textures, std::shared_ptr<Viewport> viewport)
 {
     GetBoxesTextures();
 
     // For debug purpose
     // Call this instead of Render() in RenderApp
-    view->BindFramebuffer(0);
-    view->Clear();
+    Graphics::BindFramebufferDefault();
+    Graphics::Clear();
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE);
     for (int i = 0; i < mCameraCount; ++i) {
-        view->ViewportCorner(i);
+        viewport->SetCorner(i);
         if (std::shared_ptr<Texture> texture = textures[i]; texture != nullptr) {
             ProgramTexturedQuad& program = texture->IsExternalOES() ? mProgramQuadExt : mProgramQuad;
             program.Use();
             program.SetGain(1.0f);
             program.SetTexture(texture);
             glDisable(GL_BLEND);
-            view->RenderQuad();
+            mQuad.Render();
             glEnable(GL_BLEND);
             mProgramQuad.Use();
             mProgramQuad.SetGain(1.0f, 0.0f, 0.0f, 0.0f);
             mProgramQuad.SetTexture(mBoxesTextures[i]);
-            view->RenderQuad();
+            mQuad.Render();
         }
     }
 }

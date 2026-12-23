@@ -61,32 +61,83 @@ Rendering mode renders the camera frames on a prepared 3D mesh (bowls), blends t
 The application also supports video and static image input mode where pre-recorded video/image files replace the live camera feed.
 It can be used for testing or demonstration purposes and for offline calibration for convenience.
 
->**NOTE:** Evaluated on BSP LF-6.18.20-2.0.0.
+>**NOTE:** Evaluated with BSP `LF-6.18.54-2.2.0`.
 
 ## 2 Hardware Overview
 
 The surround view system uses 4 fisheye cameras and displays a 360° output view.
 It uses a Serializer-Deserializer to interface with the cameras and uses LVDS or MIPI DSI to display the output onto a screen (1080p).
 
-Component                                         | i.MX 95
----                                               | :---:
-Power Supply                                      | :white_check_mark:
-HDMI Display                                      | :white_check_mark:
-USB Type-C cable                                  | :white_check_mark:
-HDMI cable                                        | :white_check_mark:
-IMX-LVDS-HDMI (LVDS to HDMI adapter)              | :white_check_mark:
-Mini-SAS cable                                    | :white_check_mark:
-4x OX03C10 with Serializer                        | :white_check_mark:
-Deserializer / conversion board                   | :white_check_mark:
-USB Mouse                                         | :white_check_mark:
-USB Keyboard                                      | :white_check_mark:
+### Supported Platforms
 
+| Platform | Part Number |
+|-----------|-------------|
+| i.MX95 EVK | [IMX95LPD5EVK-19](https://www.nxp.com/part/IMX95LPD5EVK-19) |
+| i.MX95 FRDM | [FRDM-IMX95](https://www.nxp.com/part/FRDM-IMX95) |
+| i.MX95 FRDM Pro| [FRDM-IMX95-PRO](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-IMX95-PRO) |
+| i.MX952 EVK | [i.MX952](https://www.nxp.com/products/i.MX952) |
+| i.MX952 FRDM | [i.MX952](https://www.nxp.com/products/i.MX952) |
+| i.MX937 FRDM | [FRDM-IMX937](https://www.nxp.com/products/i.MX-937) |
+
+>**NOTE:** For i.MX937 FRDM hardware rework and setup instructions,
+refer to the [i.MX937 User Guide](Doc/i.MX937_UG.zip).
+
+>**NOTE:** For i.MX95 FRDM Pro hardware rework and setup instructions,
+refer to the [i.MX95 FRDM Pro User Guide](Doc/i.MX95_FRDM_Pro_UG.zip).
+
+| Component | i.MX95 EVK | i.MX95 FRDM | i.MX95 FRDM Pro | i.MX952 EVK | i.MX952 FRDM | i.MX937 FRDM |
+|------------|:---:|:---:|:---:|:---:|:---:|:---:|
+| Power Supply | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| HDMI Display | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| USB Type-C cable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| HDMI cable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [IMX-LVDS-HDMI](https://www.nxp.com/part/IMX-LVDS-HDMI) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mini-SAS cable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [FRDM-EXPI-SAS](https://www.nxp.com/design/design-center/development-boards-and-designs/frdm-expi-sas:FRDM-EXPI-SAS) adapter | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ |
+| 4x [OX03C10](https://www.nxp.com/design/design-center/development-boards-and-designs/MX95MBCAM10001) with Serializer | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| 4x [OV10635](https://www.nxp.com/part/MX8XMIPI4CAM2?lang_cd=en) with Serializer | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Deserializer / conversion board | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| USB Mouse | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+##### Camera Hardware References
+
+**For i.MX95 EVK / FRDM and i.MX952 EVK**
+
+- Camera modules:
+  - 4 × OX03C10 camera modules with integrated serializers
+  - https://www.nxp.com/design/design-center/development-boards-and-designs/MX95MBCAM10001
+
+- Deserializer board:
+  - MX95MBDES10001 Adapter Board Kit
+  - https://www.nxp.com/design/design-center/development-boards-and-designs/mx95mbdes10001-adapter-board-kit:MX95MBDES10001
+
+> Note: The serializer is integrated into each OX03C10 camera module. The deserializer is provided separately on the MX95MBDES10001 adapter board.
+
+**For i.MX937 FRDM**
+
+- Camera modules:
+  - 4 × OV10635 camera modules with integrated serializers
+  - https://www.nxp.com/part/MCIMXCAMERA1MP
+
+- Deserializer board:
+  - MX8XMIPI4CAM2
+  - https://www.nxp.com/part/MX8XMIPI4CAM2
+
+> Note: The serializer is integrated into each OV10635 camera module. The MX8XMIPI4CAM2 board provides the deserializer and camera aggregation interface.
+
+### i.MX95 / i.MX952
 Information         | Value
 ---                 | ---
 Camera resolution   | 4x 1920x1280@30fps fisheye
 Display resolution  | 1920x1080@60fps
 ISP frequency       | 667 MHz
 GPU frequency       | 1 GHz
+
+### i.MX937 FRDM
+| Information | Value |
+|-------------|-------|
+| Camera resolution | 4x 1280x800@30fps fisheye |
+| Display resolution | 1920x1080@60fps |
 
 ## 3 Demo Setup
 
@@ -109,6 +160,7 @@ Choose a device tree that supports your cameras. OX03C10 cameras are used for th
 u-boot=> setenv fdtfile imx95-19x19-evk-ox03c10-isp-it6263-lvds0.dtb
 u-boot=> saveenv
 ```
+> **NOTE:** For FRDM boards, please use the corresponding board-specific DTB file.
 
 ### 4 Build
 
@@ -128,7 +180,9 @@ source /opt/fsl-imx-xwayland/6.18-wrynose/environment-setup-armv8-2a-poky-linux
 
 BUILD_TYPE=Release
 WINDOWING_SYSTEM=Wayland
-DEVICE=IMX9
+
+# Supported values: IMX95_EVK, IMX95_FRDM, IMX95_FRDM_PRO, IMX952_EVK, IMX952_FRDM, IMX937_FRDM
+DEVICE=IMX95_EVK
 
 SOURCES=.
 BUILDS=../${PWD##*/}-builds
@@ -185,7 +239,7 @@ INSTALLS=../${PWD##*/}-installs
 
 BUILD_TYPE=Release
 WINDOWING_SYSTEM=Android
-DEVICE=IMX9
+DEVICE=IMX95
 BUILD=$BUILDS/android-$ANDROID_PLATFORM_LEVEL-arm64-$BUILD_TYPE
 INSTALL=$INSTALLS/android-$ANDROID_PLATFORM_LEVEL-arm64-$BUILD_TYPE
 
@@ -220,6 +274,7 @@ adb install $BUILD/com.nxp.sv3d.apk
 
 ```bash
 export LIBCAMERA_PIPELINES_MATCH_LIST='nxp/neo,imx8-isi,uvc'
+export LIBCAMERA_IPA_MODULE_PATH="/usr/lib/libcamera/ipa-nxp-neo-uguzzi"
 cd ~/SV3D
 ```
 
@@ -262,9 +317,8 @@ The Android app follows the same workflow as the Linux version described in [SVA
 - **Capturing** — use the capturing function to capture checkerboard images from each camera for lens calibration. Press the keyboard **right arrow key (→)** to cycle through the 4 cameras one by one and capture images from each camera in turn.
 
 > **NOTE:** To enable automatic G2D dewarp for mbcam cameras on Android, set the boot property `ro.boot.camera.layout` to `mbcam`. This can be done by adding the following line in U-Boot before booting:
-> ```
-> setenv append_bootconfig androidboot.camera.layout=mbcam
-> ```
+>
+> `setenv append_bootconfig androidboot.camera.layout=mbcam`
 
 ## 4 Results
 
@@ -288,16 +342,16 @@ CPU | 61.9% (out of 600%) | Lock to performance mode
 GPU | 44.98% | Lock to 1GHz
 Memory bandwidth | 5379.3 MB/s | Global R+W
 
-*Test environment: i.MX95 EVK L6.18.20 + uguzzi IPA. Measured with AI detection enabled and exposure correction disabled.*
+*Test environment: i.MX95 EVK L6.18.54 + uguzzi IPA. Measured with AI detection enabled and exposure correction disabled.*
 
 ## 5. Release Notes
 
 Version | Description | Date | Tag
 --- | --- | --- | ---
+2.1.0 | Supported platforms: i.MX95 (EVK, FRDM, FRDM Pro),i.MX952 (EVK, FRDM), and i.MX937 (FRDM).<br>Improved UI and user workflow. | Dec 31st 2026 | imx_ec_sv_v2.1
 2.0.0 | Added Android support and touch screen support | Aug 31st 2026 | imx_ec_sv_v2.0
 1.0.0 | Initial release | Mar 11th 2025 | imx_ec_sv_v1.0
 
 ## Licensing
 
 *i.MX Surround View* is licensed under the [BSD_3_Clause](Licenses/BSD-3-Clause.txt).
-

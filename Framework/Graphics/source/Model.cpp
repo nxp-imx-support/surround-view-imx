@@ -1,4 +1,7 @@
-// Copyright 2017, 2026 NXP
+/*
+ * Copyright 2017, 2026 NXP
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
 
 #include "Model.hpp"
 #include "AssetManager.hpp"
@@ -102,29 +105,38 @@ void* Model::Load(void* userData)
         m->Get(AI_MATKEY_NAME, name);
 
         // get material properties
-        aiColor3D ambient, diffuse, specular;
+        aiColor3D ambient(0.0f), diffuse(0.5f), specular(1.0f);
         float shininess = 0.0f;
+        float alpha = 1.0f;
 
         aiReturn r;
-        r = m->Get(AI_MATKEY_COLOR_AMBIENT, ambient);
-        if (r != AI_SUCCESS) {
-            LogError("Cannot load color ambient property");
-        }
         r = m->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
         if (r != AI_SUCCESS) {
-            LogError("Cannot load color diffuse property");
+            LogDebug("Model diffuse property not found");
+        }
+        r = m->Get(AI_MATKEY_COLOR_AMBIENT, ambient);
+        if (r != AI_SUCCESS) {
+            LogDebug("Model ambient property not found");
+            ambient = diffuse * 0.4f;
         }
         r = m->Get(AI_MATKEY_COLOR_SPECULAR, specular);
         if (r != AI_SUCCESS) {
-            LogError("Cannot load color specular property");
+            LogDebug("Model specular property not found");
         }
         r = m->Get(AI_MATKEY_SHININESS, shininess);
         if (r != AI_SUCCESS) {
-            LogError("Cannot load shininess property");
+            LogDebug("Model shininess property not found");
+        }
+        if (shininess < 1.0f) {
+            specular = aiColor3D(0.0f);
+        }
+        r = m->Get(AI_MATKEY_OPACITY, alpha);
+        if (r != AI_SUCCESS) {
+            LogDebug("Model alpha property not found");
         }
 
         auto material = std::make_shared<Material>(glm::vec3(ambient.r, ambient.g, ambient.b), glm::vec3(diffuse.r, diffuse.g, diffuse.b),
-            glm::vec3(specular.r, specular.g, specular.b), glm::max(shininess, 255.0f));
+            glm::vec3(specular.r, specular.g, specular.b), glm::clamp(shininess, 1.0f, 255.0f), alpha);
         instance->mMaterials.push_back(material);
 
         // Loads up base textures for material
@@ -245,7 +257,11 @@ void Model::LoadMeshData()
             delete[] meshBuffers->normals;
         }
         mesh->SetMaterial(mMaterials[meshBuffers->material]);
-        mMeshes.push_back(mesh);
+        if (mMaterials[meshBuffers->material]->GetAlpha() < 1.0f) {
+            mMeshesTransparent.push_back(mesh);
+        } else {
+            mMeshesOpaque.push_back(mesh);
+        }
     }
     mTempMeshBuffers.clear();
 }
@@ -258,11 +274,25 @@ void Model::Draw(ProgramModel* program)
             mIsInitialized = true;
         }
     } else {
-        for (auto mesh : mMeshes) {
+        glDisable(GL_BLEND);
+        for (auto mesh : mMeshesOpaque) {
             if (auto mat = mesh->GetMaterial(); mat != nullptr) {
                 program->SetAmbient(glm::value_ptr(mat->GetAmbient()));
                 program->SetDiffuse(glm::value_ptr(mat->GetDiffuse()));
                 program->SetSpecular(glm::value_ptr(mat->GetSpecular()));
+                program->SetShininess(mat->GetShininess());
+                program->SetAlpha(mat->GetAlpha());
+            }
+            mesh->Render(RenderPrimitive::Triangle);
+        }
+        glEnable(GL_BLEND);
+        for (auto mesh : mMeshesTransparent) {
+            if (auto mat = mesh->GetMaterial(); mat != nullptr) {
+                program->SetAmbient(glm::value_ptr(mat->GetAmbient()));
+                program->SetDiffuse(glm::value_ptr(mat->GetDiffuse()));
+                program->SetSpecular(glm::value_ptr(mat->GetSpecular()));
+                program->SetShininess(mat->GetShininess());
+                program->SetAlpha(mat->GetAlpha());
             }
             mesh->Render(RenderPrimitive::Triangle);
         }

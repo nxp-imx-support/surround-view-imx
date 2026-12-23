@@ -6,11 +6,11 @@
 #include "Android.hpp"
 #include "AssetManager.hpp"
 #include "FilesName.hpp"
+#include "Graphics.hpp"
 #include "Log.hpp"
 #include "VideoStreams.hpp"
+#include "View.hpp"
 #include "Window.hpp"
-
-#include "Graphics.hpp"
 
 #include "CalibrationApp.hpp"
 #include "CapturingApp.hpp"
@@ -26,7 +26,6 @@ std::shared_ptr<Android> gWindowNative = nullptr;
 std::shared_ptr<Window> gWindow = nullptr;
 std::shared_ptr<View> gView = nullptr;
 std::shared_ptr<VideoStreams> gVideoStreams = nullptr;
-std::unique_ptr<Application> gApplication = nullptr;
 bool gCameraPermissionGranted = false;
 static JavaVM* gJavaVM = nullptr;
 
@@ -69,7 +68,7 @@ void Java_com_nxp_sv3d_native_init(JNIEnv* env, jclass unused, jobject assetMana
     }
     gEvents = std::make_shared<Events>();
     gWindowNative = std::make_shared<Android>(gSettings, gEvents);
-    gView = std::make_shared<View>(0, 0, gSettings->displayWidth, gSettings->displayHeight, gEvents);
+    gView = std::make_shared<View>(0, 0, gSettings->displayWidth, gSettings->displayHeight, gSettings, gEvents, nullptr);
 
     LogInfo("Initialization complete, waiting for camera permission");
 
@@ -88,9 +87,9 @@ void Java_com_nxp_sv3d_native_update(JNIEnv* env)
         gVideoStreams = std::make_shared<VideoStreams>(gSettings, nullptr);
     }
 
-    if (gApplication && gVideoStreams) {
-        View::Clear();
-        gApplication->Update(gVideoStreams->GetTextures());
+    if (gView && gVideoStreams) {
+        Graphics::Clear();
+        gView->UpdateApplication(gVideoStreams->GetTextures());
     }
 }
 
@@ -98,9 +97,6 @@ void Java_com_nxp_sv3d_native_set_app(JNIEnv* env, jclass unused, jobject appEnu
 {
     (void)env;
     (void)unused;
-
-    // Deninit previous app
-    gApplication.reset();
 
     jclass sv3dappClass = env->GetObjectClass(appEnum);
     jmethodID enumGetValueMethod = env->GetMethodID(sv3dappClass, "ordinal", "()I");
@@ -113,13 +109,13 @@ void Java_com_nxp_sv3d_native_set_app(JNIEnv* env, jclass unused, jobject appEnu
 
     if (appEnumValue == JavaSV3DAppField(CAPTURING)) {
         LogInfo("Starting Capturing Application");
-        gApplication = std::make_unique<CapturingApp>(gSettings, gView);
+        gView->CreateApplication<CapturingApp>();
     } else if (appEnumValue == JavaSV3DAppField(CALIBRATION)) {
         LogInfo("Starting Calibration Application");
-        gApplication = std::make_unique<CalibrationApp>(gSettings, gView);
+        gView->CreateApplication<CalibrationApp>();
     } else if (appEnumValue == JavaSV3DAppField(RENDER)) {
         LogInfo("Starting Render Application");
-        gApplication = std::make_unique<RenderApp>(gSettings, gView, nullptr);
+        gView->CreateApplication<RenderApp>();
     } else {
         LogError("Unknown Application ID: %d", appEnumValue);
     }
@@ -129,7 +125,7 @@ void Java_com_nxp_sv3d_native_deinit(JNIEnv* env)
 {
     LogDebug("Java_com_nxp_sv3d_native_deinit");
     (void)env;
-    gApplication.reset();
+    gView.reset();
     gVideoStreams.reset();
 }
 

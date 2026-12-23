@@ -10,13 +10,16 @@
 #include "Log.hpp"
 #include "Texture.hpp"
 
-CapturingApp::CapturingApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view, int cameraNum)
-    : Application(settings, view)
-    , mCurrentCamera(0)
-    , mSingleCameraNum(cameraNum)
+CapturingApp::CapturingApp(std::shared_ptr<Settings> settings,
+    std::shared_ptr<Events> localEvents,
+    std::shared_ptr<Events> globalEvents,
+    std::shared_ptr<Performances> performances,
+    std::shared_ptr<Viewport> viewport)
+    : Application(settings, localEvents, globalEvents, performances, viewport)
 {
     // Initialize all cameras
     mCameraCount = mSettings->camerasCount;
+    mCurrentCamera = mSettings->defaultCamera;
 
     for (int i = 0; i < mCameraCount; ++i) {
         // Camera indices for frame capture
@@ -26,23 +29,18 @@ CapturingApp::CapturingApp(std::shared_ptr<Settings> settings, std::shared_ptr<V
         mCameraIndices.push_back(camInd);
     }
 
-    if (mSingleCameraNum < 0) {
-        mCurrentCamera = 0;
-    } else {
-        mCurrentCamera = mSingleCameraNum;
-    }
-
     // Create directory for outputs
     AssetManager::MakeDirectory(GENERATED_DIR);
     AssetManager::MakeDirectory(CHESSBOARDS_DIR);
     for (int i = 0; i < mCameraCount; ++i) {
         AssetManager::MakeDirectory(CHESSBOARDS_DIR);
     }
-}
 
-CapturingApp::~CapturingApp()
-{
-    mCameraIndices.clear();
+    // UI
+    static const int32_t BarPosY = 90;
+    mUI->AddButton("Take.png", (mWidth - 62) / 2, BarPosY, 62, 62, EventType::CaptureFrame);
+    mUI->AddButton("Next.png", mWidth - 30 - 62, BarPosY, 62, 62, EventType::Next);
+    mUI->AddButton("Previous.png", 30, BarPosY, 62, 62, EventType::Previous);
 }
 
 void CapturingApp::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
@@ -61,23 +59,23 @@ void CapturingApp::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
         mCaptureRequested = false;
     }
 
-    mView->BindFramebuffer(0);
-    mView->ViewportFull();
+    Graphics::BindFramebuffer(0);
+    mViewport->SetFull();
 
     if (auto texture = videoTextures[mCurrentCamera]; texture != nullptr) {
         ProgramTexturedQuad& program = texture->IsExternalOES() ? mProgramExt : mProgram;
         program.Use();
         program.SetGain(1.0f);
         program.SetTexture(texture);
-        mView->RenderQuad();
+        mQuad.Render();
     }
 }
 
-void CapturingApp::OnEvent(const Event& inEvent)
+void CapturingApp::OnEvent(const Event& event)
 {
-    switch (inEvent.Type) {
+    switch (event.Type) {
     case EventType::KeyPress:
-        switch (inEvent.KeyValue) {
+        switch (event.KeyValue) {
         case Key::Esc:
             LogInfo("The exit key was pressed");
             RequestQuit();
@@ -99,6 +97,23 @@ void CapturingApp::OnEvent(const Event& inEvent)
         default:
             break;
         }
+    // Global events
+    case EventType::CaptureFrame:
+        mCaptureRequested = true;
+        break;
+    case EventType::Next:
+        if (mCurrentCamera < 3) {
+            ++mCurrentCamera;
+        }
+        break;
+    case EventType::Previous:
+        if (mCurrentCamera > 0) {
+            --mCurrentCamera;
+        }
+        break;
+    case EventType::CloseView:
+        RequestQuit();
+        break;
     default:
         break;
     }

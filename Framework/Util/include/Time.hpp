@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <sys/time.h>
+#include <chrono>
 
 class Time
 {
@@ -21,5 +21,5 @@ public:
     Time operator-(const Time& time) const;
 
 private:
-    struct timeval mTv;
+    std::chrono::microseconds mDuration;
 };

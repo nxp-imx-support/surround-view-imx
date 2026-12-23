@@ -50,7 +50,7 @@ public:
     UGain(Program* program);
     void SetGain(float gain);
     void SetGain(float r, float g, float b, float a);
-    void SetGain(float gain[4]);
+    void SetGain(const float gain[4]);
 
 protected:
     Program* mProgram = nullptr;
@@ -69,10 +69,16 @@ public:
     ProgramTexturedQuadExt();
 };
 
-class ProgramLine : public Program
+class ProgramLine : public Program, public UGain
 {
 public:
     ProgramLine();
+};
+
+class ProgramColor : public Program, public UGain, public UTransform
+{
+public:
+    ProgramColor();
 };
 
 class ProgramGain : public Program, public UTexture, public UGain, public UTransform
@@ -99,6 +105,12 @@ public:
     ProgramGainMaskExt();
 };
 
+class ProgramTextureColorX : public Program, public UTexture, public UGain, public UTransform
+{
+public:
+    ProgramTextureColorX();
+};
+
 class ProgramModel : public Program, public UTransform
 {
 public:
@@ -107,6 +119,8 @@ public:
     void SetAmbient(const GLfloat* color);
     void SetDiffuse(const GLfloat* color);
     void SetSpecular(const GLfloat* color);
+    void SetAlpha(const GLfloat alpha);
+    void SetShininess(const GLfloat shininess);
     void SetModelView(const GLfloat* modelview);
     void SetMormalMat(const GLfloat* normalMat);
 
@@ -114,6 +128,8 @@ protected:
     GLint mAmbientLoc = -1;
     GLint mDiffuseLoc = -1;
     GLint mSpecularLoc = -1;
+    GLint mAlphaLoc = -1;
+    GLint mShininessLoc = -1;
     GLint mModelViewLoc = -1;
     GLint mNormalMatLoc = -1;
 };

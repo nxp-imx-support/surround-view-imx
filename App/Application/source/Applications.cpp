@@ -8,6 +8,7 @@
 #include "CapturingApp.hpp"
 #include "Log.hpp"
 #include "RenderApp.hpp"
+#include "View.hpp"
 
 #include <signal.h>
 
@@ -39,29 +40,27 @@ Applications::Applications(std::shared_ptr<Settings> settings, std::shared_ptr<E
     }
     appCount = (appCount == 0) ? 1 : appCount;
 
+    // Performances
+    auto perfViewport = std::make_shared<Viewport>(0, 0, mSettings->displayWidth, mSettings->displayHeight);
+    mPerformances = std::make_shared<Performances>(mSettings, perfViewport);
+
     // Grid
     uint32_t width = mSettings->displayWidth;
     uint32_t height = mSettings->displayHeight;
     uint32_t row = (uint32_t)(std::sqrt((double)appCount));
     uint32_t col = std::ceil(appCount / (float)row);
-    std::vector<std::shared_ptr<View>> views;
-
     for (uint32_t j = 0; j < row; ++j) {
         for (uint32_t i = 0; i < col; ++i) {
-            auto view = std::make_shared<View>((i * width) / col, ((row - j - 1) * height) / row, width / col, height / row, events);
-            views.push_back(view);
+            auto view = std::make_shared<View>((i * width) / col, ((row - j - 1) * height) / row, width / col, height / row, mSettings, events, mPerformances);
+            mViews.push_back(view);
         }
     }
-
-    // Performances
-    auto perfView = std::make_shared<View>(0, 0, mSettings->displayWidth, mSettings->displayHeight, events);
-    mPerformances = std::make_shared<Performances>(mSettings, perfView);
 
     // Start applications
     uint32_t appId = 0;
     if (argc < 2) {
         // Set Render as the default application
-        mApplications.push_back(std::make_unique<RenderApp>(mSettings, views[appId++], mPerformances));
+        mViews[appId++]->CreateApplication<RenderApp>();
     } else {
         for (int i = 1; i < argc; ++i) {
             std::string appStr(argv[i]);
@@ -82,12 +81,13 @@ Applications::Applications(std::shared_ptr<Settings> settings, std::shared_ptr<E
                         cameraId = 0;
                     }
                 }
+                mSettings->defaultCamera = cameraId;
                 LogInfo("Camera %d will be opened", cameraId + 1);
-                mApplications.push_back(std::make_unique<CapturingApp>(mSettings, views[appId++], cameraId));
+                mViews[appId++]->CreateApplication<CapturingApp>();
             } else if (appStr.compare("calib") == 0) {
-                mApplications.push_back(std::make_unique<CalibrationApp>(mSettings, views[appId++]));
+                mViews[appId++]->CreateApplication<CalibrationApp>();
             } else if (appStr.compare("render") == 0) {
-                mApplications.push_back(std::make_unique<RenderApp>(mSettings, views[appId++], mPerformances));
+                mViews[appId++]->CreateApplication<RenderApp>();
             } else {
                 LogError("Unknown application %s", appStr.c_str());
             }
@@ -103,17 +103,18 @@ Applications::Applications(std::shared_ptr<Settings> settings, std::shared_ptr<E
 
 void Applications::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
 {
-    View::Clear();
-    for (auto it = mApplications.begin(); it != mApplications.end(); ++it) {
-        (*it)->Update(videoTextures);
-        if ((*it)->QuitRequested()) {
-            mApplications.erase(it);
-            break;
+    Graphics::Clear();
+
+    for (auto view : mViews) {
+        view->UpdateApplication(videoTextures);
+        if (view->QuitRequested()) {
+            mQuitAll = true;
+            return;
         }
     }
 
-    if (mApplications.size() == 0) {
-        mQuitAll = true;
+    for (auto view : mViews) {
+        view->UpdateUI();
     }
 
     mPerformances->Update(FPS);

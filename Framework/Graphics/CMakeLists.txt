@@ -18,13 +18,14 @@ target_sources(
     SV3D
     PRIVATE
     ${SRC}/FontRenderer.cpp
+    ${SRC}/Graphics.cpp
     ${SRC}/Mesh.cpp
     ${SRC}/Model.cpp
     ${SRC}/Program.cpp
     ${SRC}/Programs.cpp
     ${SRC}/Texture.cpp
     ${SRC}/TextureBuffer.cpp
-    ${SRC}/View.cpp
+    ${SRC}/Viewport.cpp
 )
 
 if (USE_VIV)

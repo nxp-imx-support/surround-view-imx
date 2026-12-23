@@ -11,6 +11,8 @@
 
 #include <cinttypes>
 
+class View;
+
 class Applications
 {
 public:
@@ -23,8 +25,7 @@ public:
 
 protected:
     std::shared_ptr<Settings> mSettings;
-    std::vector<std::unique_ptr<Application>> mApplications;
-
+    std::vector<std::shared_ptr<View>> mViews;
     std::shared_ptr<Performances> mPerformances;
     double mMinRenderTime = 0.0;
     Time mLastRenderTime;

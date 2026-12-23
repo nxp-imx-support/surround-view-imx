@@ -17,6 +17,7 @@ enum class RenderPrimitive
     Point,
     Line,
     Triangle,
+    TriangleStrip,
 };
 
 typedef GLfloat float3[3];
@@ -37,7 +38,8 @@ public:
     void LoadQuad();
     void SetMaterial(std::shared_ptr<Material> material);
     std::shared_ptr<Material> GetMaterial();
-    void Render(RenderPrimitive primitive = RenderPrimitive::Triangle);
+    void Render();
+    void Render(RenderPrimitive primitive);
 
 protected:
     GLuint mVao;
@@ -46,6 +48,6 @@ protected:
 
     uint32_t mCount = 0;
     uint32_t mIndicesCount = 0;
-
+    RenderPrimitive mRenderPrimitive = RenderPrimitive::Triangle;
     std::shared_ptr<Material> mMaterial = nullptr;
 };

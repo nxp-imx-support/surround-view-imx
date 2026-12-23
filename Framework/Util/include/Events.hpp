@@ -14,12 +14,22 @@
 // Type of input event
 enum class EventType
 {
+    // Mouse and Key events, received by active view
     MousePress,
     MouseRelease,
     MouseMove,
     MouseScroll,
     KeyPress,
-    KeyRelease
+    KeyRelease,
+    // Global events, received by all views
+    CloseView,
+    CalibrationDone,
+    Next,
+    Previous,
+    OpenCapture,
+    OpenCalib,
+    OpenRender,
+    CaptureFrame,
 };
 
 enum class Key
@@ -65,6 +75,7 @@ public:
     void RegisterListener(NotifiableOnEvent* listener);
     void UnRegisterListener(NotifiableOnEvent* listener);
     bool IsPressed(Key key);
+    static bool IsMouseOrKey(const Event& event);
 
 protected:
     std::vector<NotifiableOnEvent*> mNotifiableOnEventList;

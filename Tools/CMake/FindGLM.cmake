@@ -29,7 +29,7 @@ if(NOT GLM_INCLUDE_DIRS)
     include(ExternalProject)
     ExternalProject_Add(glm
         GIT_REPOSITORY https://github.com/g-truc/glm.git
-        GIT_TAG 0.9.8.4
+        GIT_TAG 1.0.3
         GIT_SHALLOW 1
         SOURCE_DIR ${THIRD_PARTY_DIR}/glm
         CMAKE_ARGS ${FORWARD_CMAKE_PARAM} -DCMAKE_INSTALL_PREFIX=${GLM_INSTALL_DIR}

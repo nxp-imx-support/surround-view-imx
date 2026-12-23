@@ -7,7 +7,7 @@
 
 #include "Log.hpp"
 
-Window::Window(std::shared_ptr<WindowNative> native)
+Window::Window(std::shared_ptr<Settings> settings, std::shared_ptr<WindowNative> native)
 {
     EGLint error = EGL_SUCCESS;
     mNative = native;
@@ -16,7 +16,7 @@ Window::Window(std::shared_ptr<WindowNative> native)
     const EGLint configAttribs[] = {
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
-        EGL_SAMPLES, 4,
+        EGL_SAMPLES, settings->msaa,
         EGL_RED_SIZE, 8,
         EGL_GREEN_SIZE, 8,
         EGL_BLUE_SIZE, 8,
@@ -52,7 +52,7 @@ Window::Window(std::shared_ptr<WindowNative> native)
     if (eglMakeCurrent(mEglDisplay, mEglSurface, mEglSurface, mEglContext) != EGL_TRUE) {
         LogError("eglMakeCurrent failed with error 0x%X", eglGetError());
     }
-    eglSwapInterval(mEglDisplay, 1);
+    eglSwapInterval(mEglDisplay, settings->vsync);
 }
 
 Window::~Window(void)

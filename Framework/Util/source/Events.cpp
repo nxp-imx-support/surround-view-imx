@@ -61,3 +61,18 @@ bool Events::IsPressed(Key key)
     }
     return false;
 }
+
+bool Events::IsMouseOrKey(const Event& event)
+{
+    switch (event.Type) {
+    case EventType::MousePress:
+    case EventType::MouseRelease:
+    case EventType::MouseMove:
+    case EventType::MouseScroll:
+    case EventType::KeyPress:
+    case EventType::KeyRelease:
+        return true;
+    default:
+        return false;
+    }
+}

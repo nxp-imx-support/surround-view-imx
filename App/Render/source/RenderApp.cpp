@@ -25,50 +25,29 @@
 #define CAM_ZOOM_SPEED 0.05f
 #define CAM_MOVE_SPEED 0.2f
 
-RenderApp::RenderApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view, std::shared_ptr<Performances> performances)
-    : Application(settings, view)
+RenderApp::RenderApp(std::shared_ptr<Settings> settings,
+    std::shared_ptr<Events> localEvents,
+    std::shared_ptr<Events> globalEvents,
+    std::shared_ptr<Performances> performances,
+    std::shared_ptr<Viewport> viewport)
+    : Application(settings, localEvents, globalEvents, performances, viewport)
 {
-    mWidth = mView->GetWidth();
-    mHeight = mView->GetHeight();
-
     // Exposure correction
     mGain = std::make_unique<Gains>(mWidth, mHeight);
     mEcFrameCnt = 0;
 
     // Transform matrices
-    InitMatrices();
+    LoadMatrices();
 
     // Load vertices arrays
-    for (int i = 0; i < mCameraCount; i++) {
-        // Overlap region
-        auto overlapMesh = std::make_shared<Mesh>();
-        overlapMesh->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1) + "1");
-        mOverlapMeshes.push_back(overlapMesh);
-
-        // Non Overlap region
-        auto nonOverlapMesh = std::make_shared<Mesh>();
-        nonOverlapMesh->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1) + "2");
-        mNonOverlapMeshes.push_back(nonOverlapMesh);
-
-        // Exposure correction
-        auto exposureCorrectionMesh = std::make_shared<Mesh>();
-        exposureCorrectionMesh->Load(COMPENSATOR_DIR ARRAY_PREFIX + std::to_string(i + 1));
-        mExposureCorrectionMeshes.push_back(exposureCorrectionMesh);
-
-        // Mask texture
-        std::string mask_name = AssetManager::GetPath(MASKS_DIR MASK_PREFIX + std::to_string(i) + ".jpg");
-        cv::Mat mask = cv::imread(mask_name, cv::IMREAD_GRAYSCALE);
-        std::shared_ptr<Texture> maskTexture = std::make_shared<Texture>(mask.cols, mask.rows);
-        maskTexture->SetData(Format::GREY8, mask.data);
-        mMaskTextures.push_back(maskTexture);
-    }
+    LoadCalibration();
 
     // Exposure correction
-    InitEcTextures();
+    LoadEcTextures();
 
 #ifdef USE_OBJDET
     if (mSettings->objDetEnable) {
-        mObjectDetection = std::make_shared<ObjectDetection>(mCameraCount, std::make_shared<View>(0, 0, 300, 300, mView->GetEvents()), mSettings->maxIPS, performances);
+        mObjectDetection = std::make_shared<ObjectDetection>(mCameraCount, std::make_shared<Viewport>(0, 0, 300, 300), mSettings->maxIPS, performances);
     }
 #endif
     LogDebug("Render initialisation done");
@@ -90,7 +69,7 @@ void RenderApp::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
 #ifdef USE_OBJDET
     // Display grid of camera feeds with detection overlays
     if (mSettings->objDetEnable) {
-        mObjectDetection->RenderQuads(videoTextures, mView);
+        mObjectDetection->RenderQuads(videoTextures, mViewport);
     }
 #endif
 #else
@@ -98,13 +77,13 @@ void RenderApp::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
 #endif
 }
 
-void RenderApp::OnEvent(const Event& inEvent)
+void RenderApp::OnEvent(const Event& event)
 {
     // Handle events
-    switch (inEvent.Type) {
-    // key pressing
+    switch (event.Type) {
+    // Key pressing
     case EventType::KeyPress:
-        switch (inEvent.KeyValue) {
+        switch (event.KeyValue) {
         case Key::Esc:
             RequestQuit();
             break;
@@ -134,23 +113,30 @@ void RenderApp::OnEvent(const Event& inEvent)
     // Mouse moving
     case EventType::MouseMove:
         if (mEvents->IsPressed(Key::Mouse)) {
-            rx += glm::radians(inEvent.MouseOffset.x * CAM_MOVE_SPEED);
-            ry -= glm::radians(inEvent.MouseOffset.y * CAM_MOVE_SPEED);
+            rx += glm::radians(event.MouseOffset.x * CAM_MOVE_SPEED);
+            ry -= glm::radians(event.MouseOffset.y * CAM_MOVE_SPEED);
             // prevent the camera to flip the model upside down and look under the model
             ry = glm::clamp(ry, CAM_LIMIT_RY_MIN, CAM_LIMIT_RY_MAX);
         }
         break;
     // Mouse scrolling
     case EventType::MouseScroll:
-        pz += CAM_ZOOM_SPEED * inEvent.ScrollValue;
+        pz += CAM_ZOOM_SPEED * event.ScrollValue;
         pz = glm::clamp(pz, CAM_LIMIT_ZOOM_MIN, CAM_LIMIT_ZOOM_MAX); // prevent the camera from zooming too close
+        break;
+    // Global events
+    case EventType::CloseView:
+        RequestQuit();
+        break;
+    case EventType::CalibrationDone:
+        LoadCalibration();
         break;
     default:
         break;
     }
 }
 
-void RenderApp::InitEcTextures(void)
+void RenderApp::LoadEcTextures(void)
 {
     // Exposure correction
     glGenFramebuffers(1, &mEcFbo);
@@ -161,7 +147,7 @@ void RenderApp::InitEcTextures(void)
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, mEcRbo);
 }
 
-void RenderApp::InitMatrices()
+void RenderApp::LoadMatrices()
 {
     mCameraCount = mSettings->camerasCount;
 
@@ -173,6 +159,37 @@ void RenderApp::InitMatrices()
     mCarModelMatrix = mCarRotationMatrix * scaleMatrix;
 }
 
+void RenderApp::LoadCalibration()
+{
+    mOverlapMeshes.clear();
+    mNonOverlapMeshes.clear();
+    mExposureCorrectionMeshes.clear();
+    mMaskTextures.clear();
+    for (int i = 0; i < mCameraCount; i++) {
+        // Overlap region
+        auto overlapMesh = std::make_shared<Mesh>();
+        overlapMesh->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1) + "1");
+        mOverlapMeshes.push_back(overlapMesh);
+
+        // Non Overlap region
+        auto nonOverlapMesh = std::make_shared<Mesh>();
+        nonOverlapMesh->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1) + "2");
+        mNonOverlapMeshes.push_back(nonOverlapMesh);
+
+        // Exposure correction
+        auto exposureCorrectionMesh = std::make_shared<Mesh>();
+        exposureCorrectionMesh->Load(COMPENSATOR_DIR ARRAY_PREFIX + std::to_string(i + 1));
+        mExposureCorrectionMeshes.push_back(exposureCorrectionMesh);
+
+        // Mask texture
+        std::string mask_name = AssetManager::GetPath(MASKS_DIR MASK_PREFIX + std::to_string(i) + ".jpg");
+        cv::Mat mask = cv::imread(mask_name, cv::IMREAD_GRAYSCALE);
+        std::shared_ptr<Texture> maskTexture = std::make_shared<Texture>(mask.cols, mask.rows);
+        maskTexture->SetData(Format::GREY8, mask.data);
+        mMaskTextures.push_back(maskTexture);
+    }
+}
+
 void RenderApp::Render(std::vector<std::shared_ptr<Texture>> textures)
 {
 #ifdef USE_OBJDET
@@ -181,8 +198,8 @@ void RenderApp::Render(std::vector<std::shared_ptr<Texture>> textures)
         boxes = mObjectDetection->GetBoxesTextures();
     }
 #endif
-    mView->BindFramebuffer(0);
-    mView->ViewportFull();
+    Graphics::BindFramebufferDefault();
+    mViewport->SetFull();
 
     double fpsValue = 0.0;
 
@@ -274,7 +291,7 @@ void RenderApp::Render(std::vector<std::shared_ptr<Texture>> textures)
         if (mEcFrameCnt++ >= mSettings->ecRefreshRate) {
             // Exposure correction
             if (mGain->TryLock()) {
-                mView->BindFramebuffer(mEcFbo);
+                Graphics::BindFramebuffer(mEcFbo);
                 glDisable(GL_BLEND);
                 glDisable(GL_DEPTH_TEST);
 
@@ -288,8 +305,8 @@ void RenderApp::Render(std::vector<std::shared_ptr<Texture>> textures)
                         exposureCorrectionProgram.SetTexture(texture);
 
                         // Render camera overlap regions
-                        mView->Clear(0.0f, 0.0f, 0.0f, 0.0f);
-                        mView->Viewport(0.0f, 0.0f, mView->GetWidth(), mView->GetHeight());
+                        Graphics::Clear(0.0f, 0.0f, 0.0f, 0.0f);
+                        mViewport->SetCustom(0.0f, 0.0f, mViewport->GetWidth(), mViewport->GetHeight());
                         mExposureCorrectionMeshes[camera]->Render();
 
                         // Read buffer
@@ -302,7 +319,7 @@ void RenderApp::Render(std::vector<std::shared_ptr<Texture>> textures)
                             mGain->GetOverlapROI(camera, 1).data);
                     }
                 }
-                mView->BindFramebuffer(0);
+                Graphics::BindFramebufferDefault();
 
                 // Release gain mutex
                 mGain->Unlock();

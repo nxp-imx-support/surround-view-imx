@@ -1,4 +1,7 @@
-// Copyright 2017 NXP
+/*
+ * Copyright 2017 NXP
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
 
 #include "Program.hpp"
 #include "Log.hpp"

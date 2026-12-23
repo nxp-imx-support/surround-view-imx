@@ -143,6 +143,12 @@ int Settings::SetParam(int num, const char* val)
     case 24:
         ReadBool(val, &dewarp);
         break;
+    case 25:
+        ret_val = ReadUInt(val, &vsync);
+        break;
+    case 26:
+        ret_val = ReadUInt(val, &msaa);
+        break;
     case 100:
     case 101:
     case 102:
@@ -244,6 +250,8 @@ void Settings::PrintParam(void)
     LogInfo("Show debug info %d", showDebug);
     LogInfo("Max FPS = %d", maxFPS);
     LogInfo("Fullscreen = %d", fullscreen);
+    LogInfo("VSync = %d", vsync);
+    LogInfo("MSAA = %d", msaa);
     LogInfo("Enable Object Detection = %d", objDetEnable);
     LogInfo("Max IPS = %d", maxIPS);
     LogInfo("Exposure Correction refresh rate = %d", ecRefreshRate);
@@ -335,6 +343,10 @@ int Settings::GetParam(const char* name)
         value = 23;
     } else if (strcmp(name, "dewarp") == 0) {
         value = 24;
+    } else if (strcmp(name, "vsync") == 0) {
+        value = 25;
+    } else if (strcmp(name, "msaa") == 0) {
+        value = 26;
     } else if (strcmp(name, "camera1") == 0) {
         value = 100;
     } else if (strcmp(name, "camera2") == 0) {

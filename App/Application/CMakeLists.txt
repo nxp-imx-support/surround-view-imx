@@ -19,6 +19,7 @@ target_sources(
     PRIVATE
     ${SRC}/Application.cpp
     ${SRC}/Applications.cpp
+    ${SRC}/View.cpp
 )
 
 # Main file

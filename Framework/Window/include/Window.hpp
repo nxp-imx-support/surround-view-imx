@@ -5,12 +5,13 @@
 
 #pragma once
 
+#include "Settings.hpp"
 #include "WindowNative.hpp"
 
 class Window
 {
 public:
-    Window(std::shared_ptr<WindowNative> native);
+    Window(std::shared_ptr<Settings> settings, std::shared_ptr<WindowNative> native);
     virtual ~Window(void);
 
     void Refresh(void);

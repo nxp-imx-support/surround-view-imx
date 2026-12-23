@@ -1,4 +1,7 @@
-// Copyright 2025 NXP
+/*
+ * Copyright 2026 NXP
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
 
 #include "Programs.hpp"
 #include "Log.hpp"
@@ -73,7 +76,7 @@ void UGain::SetGain(float r, float g, float b, float a)
     SetGain(gains);
 }
 
-void UGain::SetGain(float gain[4])
+void UGain::SetGain(const float gain[4])
 {
     if (mGainLoc == -1) {
         mGainLoc = glGetUniformLocation(mProgram->Handle(), "uGain");
@@ -95,6 +98,14 @@ ProgramTexturedQuadExt::ProgramTexturedQuadExt()
 
 ProgramLine::ProgramLine()
     : Program(shaders::s_v_shader_line, shaders::FragColor)
+    , UGain(this)
+{
+}
+
+ProgramColor::ProgramColor()
+    : Program(shaders::s_v_shader_glm, shaders::FragColor)
+    , UGain(this)
+    , UTransform(this)
 {
 }
 
@@ -122,6 +133,14 @@ ProgramGainMask::ProgramGainMask(const char* uTexture)
 
 ProgramGainMaskExt::ProgramGainMaskExt()
     : ProgramGainMask(shaders::TextureExternal)
+{
+}
+
+ProgramTextureColorX::ProgramTextureColorX()
+    : Program(shaders::s_v_shader_glm, shaders::FragTextureColorX, shaders::Texture2D)
+    , UTexture(this)
+    , UGain(this)
+    , UTransform(this)
 {
 }
 
@@ -155,6 +174,22 @@ void ProgramModel::SetSpecular(const GLfloat* color)
     glUniform3fv(mSpecularLoc, 1, color);
 }
 
+void ProgramModel::SetAlpha(const GLfloat alpha)
+{
+    if (mAlphaLoc == -1) {
+        mAlphaLoc = glGetUniformLocation(mProgram->Handle(), "uAlpha");
+    }
+    glUniform1f(mAlphaLoc, alpha);
+}
+
+void ProgramModel::SetShininess(const GLfloat shininess)
+{
+    if (mShininessLoc == -1) {
+        mShininessLoc = glGetUniformLocation(mProgram->Handle(), "uShininess");
+    }
+    glUniform1f(mShininessLoc, shininess);
+}
+
 void ProgramModel::SetModelView(const GLfloat* modelview)
 {
     if (mModelViewLoc == -1) {
@@ -162,6 +197,7 @@ void ProgramModel::SetModelView(const GLfloat* modelview)
     }
     glUniformMatrix4fv(mModelViewLoc, 1, GL_FALSE, modelview);
 }
+
 void ProgramModel::SetMormalMat(const GLfloat* normalMat)
 {
     if (mNormalMatLoc == -1) {

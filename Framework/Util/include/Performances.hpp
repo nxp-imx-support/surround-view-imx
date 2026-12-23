@@ -8,11 +8,11 @@
 #include "FontRenderer.hpp"
 #include "Time.hpp"
 
-#include <map>
 #include <memory>
+#include <unordered_map>
 
 class Settings;
-class View;
+class Viewport;
 
 class Performance
 {
@@ -24,8 +24,6 @@ public:
     double GetFPS() const;
 
 private:
-    std::shared_ptr<View> mView;
-
     bool mIsStarted = false;
     unsigned int mCounter = 0U;
     unsigned int mUpdateCount = 1U;
@@ -38,7 +36,7 @@ private:
 class Performances
 {
 public:
-    Performances(std::shared_ptr<Settings> settings, std::shared_ptr<View> view);
+    Performances(std::shared_ptr<Settings> settings, std::shared_ptr<Viewport> viewport);
     virtual ~Performances() = default;
 
     void Update(std::string id);
@@ -46,7 +44,7 @@ public:
     void Draw();
 
 private:
-    std::shared_ptr<View> mView;
+    std::shared_ptr<Viewport> mViewport;
 
     std::unordered_map<std::string, std::unique_ptr<Performance>> mPerformances;
     std::unique_ptr<FontRenderer> mFontRenderer;

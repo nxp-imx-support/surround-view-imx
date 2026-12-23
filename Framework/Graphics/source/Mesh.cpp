@@ -1,4 +1,7 @@
-// Copyright 2017 NXP
+/*
+ * Copyright 2017 NXP
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
 
 #include "Mesh.hpp"
 #include "AssetManager.hpp"
@@ -15,13 +18,18 @@ constexpr GLuint normals = 2;
 
 namespace meshes {
 // clang-format off
-static const GLfloat quad[] = {
-    -1.0f,  1.0f, 0.0f, 0.0f, 0.0f,
-    -1.0f, -1.0f, 0.0f, 0.0f, 1.0f,
-     1.0f,  1.0f, 0.0f, 1.0f, 0.0f,
-    -1.0f, -1.0f, 0.0f, 0.0f, 1.0f,
-     1.0f, -1.0f, 0.0f, 1.0f, 1.0f,
-     1.0f,  1.0f, 0.0f, 1.0f, 0.0f,
+static const float3 quadVertices[] = {
+    -1.0f,  1.0f, 0.0f,
+    -1.0f, -1.0f, 0.0f,
+     1.0f,  1.0f, 0.0f,
+     1.0f, -1.0f, 0.0f,
+};
+
+static const float2 quadTexCoords[] = {
+    0.0f, 0.0f,
+    0.0f, 1.0f,
+    1.0f, 0.0f,
+    1.0f, 1.0f,
 };
 // clang-format on
 } // namespace meshes
@@ -197,7 +205,9 @@ void Mesh::LoadIndices(const uint32_t* data, uint32_t count)
 
 void Mesh::LoadQuad()
 {
-    Load(meshes::quad, 6);
+    mRenderPrimitive = RenderPrimitive::TriangleStrip;
+    LoadVertices(meshes::quadVertices, 4);
+    LoadTexCoord(meshes::quadTexCoords, 4);
 }
 
 void Mesh::SetMaterial(std::shared_ptr<Material> material)
@@ -210,37 +220,40 @@ std::shared_ptr<Material> Mesh::GetMaterial()
     return mMaterial;
 }
 
+void Mesh::Render()
+{
+    Render(mRenderPrimitive);
+}
+
 void Mesh::Render(RenderPrimitive primitive)
 {
     glBindVertexArray(mVao);
+
+    GLenum primitiveGL;
     switch (primitive) {
     case RenderPrimitive::Line:
         glLineWidth(2.0f);
-        if (mIndicesCount > 0) {
-            glDrawElements(GL_LINES, mIndicesCount, GL_UNSIGNED_INT, 0);
-        } else {
-            glDrawArrays(GL_LINES, 0, mCount);
-        }
+        primitiveGL = GL_LINES;
         break;
     case RenderPrimitive::Point:
-        glBeginTransformFeedback(GL_POINTS);
-        if (mIndicesCount > 0) {
-            glDrawElements(GL_POINTS, mIndicesCount, GL_UNSIGNED_INT, 0);
-        } else {
-            glDrawArrays(GL_POINTS, 0, mCount);
-        }
-        glEndTransformFeedback();
+        primitiveGL = GL_POINTS;
         break;
     case RenderPrimitive::Triangle:
-        if (mIndicesCount > 0) {
-            glDrawElements(GL_TRIANGLES, mIndicesCount, GL_UNSIGNED_INT, 0);
-        } else {
-            glDrawArrays(GL_TRIANGLES, 0, mCount);
-        }
+        primitiveGL = GL_TRIANGLES;
+        break;
+    case RenderPrimitive::TriangleStrip:
+        primitiveGL = GL_TRIANGLE_STRIP;
         break;
     default:
         LogWarning("Unknown render primitive");
         break;
     }
+
+    if (mIndicesCount > 0) {
+        glDrawElements(primitiveGL, mIndicesCount, GL_UNSIGNED_INT, 0);
+    } else {
+        glDrawArrays(primitiveGL, 0, mCount);
+    }
+
     glBindVertexArray(0);
 }

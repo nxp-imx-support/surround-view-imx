@@ -13,18 +13,22 @@
 #include "Masks.hpp"
 #include "Mesh.hpp"
 #include "Programs.hpp"
-#include "View.hpp"
+#include "ProgressBar.hpp"
 
 class CalibrationApp : public Application
 {
 public:
-    CalibrationApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view);
+    CalibrationApp(std::shared_ptr<Settings> settings,
+        std::shared_ptr<Events> localEvents,
+        std::shared_ptr<Events> globalEvents,
+        std::shared_ptr<Performances> performances,
+        std::shared_ptr<Viewport> viewport);
     virtual ~CalibrationApp() = default;
 
     // Inherited from Application
     virtual void Update(std::vector<std::shared_ptr<Texture>> videoTextures);
     // Inherited from Events
-    virtual void OnEvent(const Event& inEvent);
+    virtual void OnEvent(const Event& event);
 
 protected:
     enum ViewState
@@ -34,7 +38,8 @@ protected:
         Defisheye,
         Contours,
         Grids,
-        Result
+        Result,
+        StatesCount
     };
 
     void Process(std::vector<std::shared_ptr<Texture>> videoTextures);
@@ -50,6 +55,8 @@ protected:
 protected:
     ViewState mState = ViewState::Invalid;
     ViewState mStateRequested = ViewState::Fisheye;
+    std::shared_ptr<ProgressBar> mProgressBar;
+    float mProgress = 0.0f;
 
     int mTemplateWidth;
     int mTemplateHeight;

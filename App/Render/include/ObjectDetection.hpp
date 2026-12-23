@@ -11,7 +11,7 @@
 #include "Tensorflow.hpp"
 #include "Texture.hpp"
 #include "Time.hpp"
-#include "View.hpp"
+#include "Viewport.hpp"
 
 #include <atomic>
 #include <memory>
@@ -25,18 +25,18 @@ using tflite::Tensorflow;
 class ObjectDetection
 {
 public:
-    ObjectDetection(uint32_t cameraCount, std::shared_ptr<View> view, uint32_t maxIPS, std::shared_ptr<Performances> performances);
+    ObjectDetection(uint32_t cameraCount, std::shared_ptr<Viewport> viewport, uint32_t maxIPS, std::shared_ptr<Performances> performances);
     virtual ~ObjectDetection();
 
     virtual void SetTextures(std::vector<std::shared_ptr<Texture>> textures);
     void Update();
 
     std::vector<std::shared_ptr<Texture>> GetBoxesTextures();
-    void RenderQuads(std::vector<std::shared_ptr<Texture>> textures, std::shared_ptr<View> view);
+    void RenderQuads(std::vector<std::shared_ptr<Texture>> textures, std::shared_ptr<Viewport> viewport);
 
 protected:
     uint32_t mCameraCount { 0 };
-    std::shared_ptr<View> mView;
+    std::shared_ptr<Viewport> mViewport;
     Tensorflow mTensorflow;
 
     Mesh mCornerMesh;
@@ -79,4 +79,5 @@ protected:
     Time mLastDetectionTime;
 
     std::shared_ptr<Performances> mPerformances;
+    Mesh mQuad;
 };

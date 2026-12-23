@@ -8,18 +8,21 @@
 #include "Application.hpp"
 #include "Mesh.hpp"
 #include "Programs.hpp"
-#include "View.hpp"
 
 class CapturingApp : public Application
 {
 public:
-    CapturingApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view, int cameraNum = -1);
-    virtual ~CapturingApp();
+    CapturingApp(std::shared_ptr<Settings> settings,
+        std::shared_ptr<Events> localEvents,
+        std::shared_ptr<Events> globalEvents,
+        std::shared_ptr<Performances> performances,
+        std::shared_ptr<Viewport> viewport);
+    virtual ~CapturingApp() = default;
 
     // Inherited from Application
     virtual void Update(std::vector<std::shared_ptr<Texture>> videoTextures);
     // Inherited from Events
-    virtual void OnEvent(const Event& inEvent);
+    virtual void OnEvent(const Event& event);
 
 protected:
     struct CameraIndices
@@ -30,7 +33,6 @@ protected:
     };
 
     int mCurrentCamera;
-    int mSingleCameraNum;
     std::vector<CameraIndices> mCameraIndices;
     ProgramTexturedQuad mProgram;
     ProgramTexturedQuadExt mProgramExt;

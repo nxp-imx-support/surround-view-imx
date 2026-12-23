@@ -57,6 +57,7 @@ void AssetManager::SetAndroidAssetManager(AAssetManager* aAssetManager, std::str
     MakeDirectory(CHESSBOARDS_DIR CHESSBOARD_PREFIX "3");
     MakeDirectory(CHESSBOARDS_DIR CHESSBOARD_PREFIX "4");
     MakeDirectory(AI_DIR);
+    MakeDirectory(UI_DIR);
 }
 #endif
 

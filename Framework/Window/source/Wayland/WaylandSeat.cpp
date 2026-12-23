@@ -82,8 +82,6 @@ void WaylandSeat::PointerEnter(void* data, wl_pointer* wl_pointer, uint32_t seri
 {
     auto seat = static_cast<WaylandSeat*>(data);
     LogDebug("Pointer enter (seat %s)", seat->mName.c_str());
-
-    // cursor_set(wl_pointer, serial);
 }
 
 void WaylandSeat::PointerLeave(void* data, wl_pointer* wl_pointer, uint32_t serial, wl_surface* surface)
@@ -116,19 +114,12 @@ void WaylandSeat::PointerButton(void* data, wl_pointer* wl_pointer, uint32_t ser
     auto seat = static_cast<WaylandSeat*>(data);
     LogDebug("Pointer button (seat %s) button=%u state=%u serial=%u", seat->mName.c_str(), button, state, serial);
 
-    if (seat->mLastPosition.x < 30 && seat->mLastPosition.x >= 0 && seat->mLastPosition.y > (seat->mHeight - 30) && seat->mLastPosition.y >= 0) {
-        Event exit;
-        exit.Type = EventType::KeyPress;
-        exit.KeyValue = Key::Esc;
-        seat->mEvents->PostEvent(exit);
-    } else {
-        Event event;
-        event.Type = (state == WL_POINTER_BUTTON_STATE_PRESSED) ? EventType::MousePress : EventType::MouseRelease;
-        event.KeyValue = Key::Mouse;
-        event.MousePos = seat->mLastPosition;
-        event.MouseOffset = Point { 0, 0 };
-        seat->mEvents->PostEvent(event);
-    }
+    Event event;
+    event.Type = (state == WL_POINTER_BUTTON_STATE_PRESSED) ? EventType::MousePress : EventType::MouseRelease;
+    event.KeyValue = Key::Mouse;
+    event.MousePos = seat->mLastPosition;
+    event.MouseOffset = Point { 0, 0 };
+    seat->mEvents->PostEvent(event);
 }
 
 void WaylandSeat::PointerAxis(void* data, wl_pointer* wl_pointer, uint32_t time, uint32_t axis, wl_fixed_t value)
@@ -189,19 +180,12 @@ void WaylandSeat::TouchDown(void* data, wl_touch* wl_touch, uint32_t serial, uin
         Point b = it->second;
         seat->mLastDistance = Point::Distance(a, b);
     } else {
-        if (point.x < 30 && point.y > (seat->mHeight - 30)) {
-            Event exit;
-            exit.Type = EventType::KeyPress;
-            exit.KeyValue = Key::Esc;
-            seat->mEvents->PostEvent(exit);
-        } else {
-            Event event;
-            event.Type = EventType::MousePress;
-            event.KeyValue = Key::Mouse;
-            event.MousePos = point;
-            event.MouseOffset = Point { 0, 0 };
-            seat->mEvents->PostEvent(event);
-        }
+        Event event;
+        event.Type = EventType::MousePress;
+        event.KeyValue = Key::Mouse;
+        event.MousePos = point;
+        event.MouseOffset = Point { 0, 0 };
+        seat->mEvents->PostEvent(event);
     }
 }
 

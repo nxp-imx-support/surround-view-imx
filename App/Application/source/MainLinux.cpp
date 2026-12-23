@@ -33,7 +33,7 @@ int main(int argc, char** argv)
 #else
 #error "Unknown Windowing System"
 #endif
-    std::shared_ptr<Window> window = std::make_shared<Window>(windowNative);
+    std::shared_ptr<Window> window = std::make_shared<Window>(settings, windowNative);
     VideoStreams videoStreams(settings, window);
     Applications applications(settings, events, argc, argv);
 

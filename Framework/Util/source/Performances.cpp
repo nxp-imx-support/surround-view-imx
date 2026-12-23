@@ -8,7 +8,7 @@
 #include "FilesName.hpp"
 #include "Log.hpp"
 #include "Settings.hpp"
-#include "View.hpp"
+#include "Viewport.hpp"
 
 #include <cinttypes>
 
@@ -40,10 +40,10 @@ double Performance::GetFPS() const
     return mFPS;
 }
 
-Performances::Performances(std::shared_ptr<Settings> settings, std::shared_ptr<View> view)
-    : mView(view)
+Performances::Performances(std::shared_ptr<Settings> settings, std::shared_ptr<Viewport> viewport)
+    : mViewport(viewport)
 {
-    mFontRenderer = std::make_unique<FontRenderer>(settings->displayWidth, settings->displayHeight, FONT_PATH_FILE);
+    mFontRenderer = std::make_unique<FontRenderer>(viewport, FONT_FILE);
 }
 
 void Performances::Update(std::string id)
@@ -61,11 +61,11 @@ double Performances::GetFPS(std::string id) const
 
 void Performances::Draw()
 {
-    mView->ViewportFull();
-    float top = 2.0f;
+    mViewport->SetFull();
+    int32_t y = 20;
     for (const auto& performance : mPerformances) {
         std::string fpsText = performance.first + std::string(":") + std::to_string((int)(performance.second->GetFPS() + 0.5));
-        mFontRenderer->RenderText(fpsText.c_str(), top, 2.0f);
-        top += 3.0f;
+        mFontRenderer->RenderText(fpsText.c_str(), 10, y);
+        y += 30;
     }
 }

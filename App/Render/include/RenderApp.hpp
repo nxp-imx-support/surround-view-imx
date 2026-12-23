@@ -12,9 +12,7 @@
 #ifdef USE_OBJDET
 #include "ObjectDetection.hpp"
 #endif
-#include "Performances.hpp"
 #include "Programs.hpp"
-#include "View.hpp"
 
 #include <glm/glm.hpp>
 #include <memory>
@@ -23,27 +21,28 @@
 class RenderApp : public Application
 {
 public:
-    RenderApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view, std::shared_ptr<Performances> performances);
+    RenderApp(std::shared_ptr<Settings> settings,
+        std::shared_ptr<Events> localEvents,
+        std::shared_ptr<Events> globalEvents,
+        std::shared_ptr<Performances> performances,
+        std::shared_ptr<Viewport> viewport);
     virtual ~RenderApp();
 
 public:
     // Inherited from Application
     virtual void Update(std::vector<std::shared_ptr<Texture>> videoTextures);
     // Inherited from Events
-    virtual void OnEvent(const Event& inEvent);
+    virtual void OnEvent(const Event& event);
 
 protected:
-    void InitEcTextures(void);
-
-    void InitMatrices();
+    void LoadEcTextures(void);
+    void LoadMatrices();
+    void LoadCalibration();
     void Render(std::vector<std::shared_ptr<Texture>> textures);
 
     void DeInitEcTextures(void);
 
 protected:
-    uint32_t mWidth;
-    uint32_t mHeight;
-
     std::vector<std::shared_ptr<Mesh>> mOverlapMeshes;
     std::vector<std::shared_ptr<Mesh>> mNonOverlapMeshes;
 

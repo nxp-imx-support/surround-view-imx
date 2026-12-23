@@ -52,7 +52,7 @@ void Android::OnTouchEvent(JNIEnv* jenv, jobject motionEvent)
     jint actionPointerUp = jenv->GetStaticIntField(motionEventClass, jenv->GetStaticFieldID(motionEventClass, "ACTION_POINTER_UP", "I"));
     jint actionScroll = jenv->GetStaticIntField(motionEventClass, jenv->GetStaticFieldID(motionEventClass, "ACTION_SCROLL", "I"));
 
-    LogInfo("Touch event - actionMasked: %d, pointerCount: %d", actionMasked, pointerCount);
+    LogDebug("Touch event - actionMasked: %d, pointerCount: %d", actionMasked, pointerCount);
 
     // Handle different action types
     if (actionMasked == actionMove) {

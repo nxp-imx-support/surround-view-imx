@@ -50,11 +50,13 @@
 		</camera4>
 	</camera>
 	<display>
-		<height>1080</height>
-		<width>1920</width>
+		<height>@PARAM_DISP_HEIGHT@</height>
+		<width>@PARAM_DISP_WIDTH@</width>
 		<show_debug_img>0</show_debug_img>
 		<max_fps>60</max_fps>
-		<fullscreen>1</fullscreen>
+		<fullscreen>@PARAM_FULLSCREEN@</fullscreen>
+		<vsync>@PARAM_VSYNC@</vsync>
+		<msaa>8</msaa>
 	</display>
 	<grid>
 		<angles>60</angles>
@@ -76,6 +78,6 @@
 		<max_ips>48</max_ips>
 	</obj_det>
 	<exposure_correction>
-		<ec_refresh_rate>600</ec_refresh_rate>
+		<ec_refresh_rate>@PARAM_EC_REFRESH_RATE@</ec_refresh_rate>
 	</exposure_correction>
 </auomatic_calibration>

@@ -34,6 +34,7 @@ public:
     int camerasCount;
     bool dewarp = true;
     CamParam cameras[4];
+    int defaultCamera = 0;
 
     // Display
     int displayHeight;
@@ -41,6 +42,8 @@ public:
     bool showDebug;
     int maxFPS = 0; // If FPS is higher than MaxFPS, application sleeps to render at MaxFPS. 0 is unlimited.
     bool fullscreen = true;
+    int vsync = 1;
+    int msaa = 4;
 
     // Grid parameters
     int gridAngles;       // Every quadrant of circle will be divided into this number of arcs

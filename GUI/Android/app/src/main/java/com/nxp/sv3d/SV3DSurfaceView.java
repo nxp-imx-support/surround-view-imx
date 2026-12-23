@@ -28,7 +28,7 @@ class SV3DConfigChooser implements GLSurfaceView.EGLConfigChooser
             EGL10.EGL_RED_SIZE, 8,
             EGL10.EGL_GREEN_SIZE, 8,
             EGL10.EGL_BLUE_SIZE, 8,
-            EGL10.EGL_ALPHA_SIZE, 8,
+            EGL10.EGL_ALPHA_SIZE, 0,
             EGL10.EGL_DEPTH_SIZE, 8,
             EGL10.EGL_NONE
         };
@@ -61,8 +61,8 @@ class SV3DSurfaceView extends GLSurfaceView
         this.setEGLConfigChooser(new SV3DConfigChooser());
         this.getHolder().setFormat(PixelFormat.RGBA_8888);
 
-        // Create an OpenGL ES 2.0 context
-        setEGLContextClientVersion(2);
+        // Create an OpenGL ES 3.0 context
+        setEGLContextClientVersion(3);
 
         // Set the Renderer for drawing on the GLSurfaceView
         mRenderer = new SV3DRenderer(mActivity);

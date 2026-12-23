@@ -33,7 +33,8 @@ protected:
     pthread_t mThread = 0;
 
     std::vector<std::shared_ptr<Material>> mMaterials;
-    std::vector<std::shared_ptr<Mesh>> mMeshes;
+    std::vector<std::shared_ptr<Mesh>> mMeshesOpaque;
+    std::vector<std::shared_ptr<Mesh>> mMeshesTransparent;
 
     std::vector<std::shared_ptr<MeshBuffers>> mTempMeshBuffers;
 };

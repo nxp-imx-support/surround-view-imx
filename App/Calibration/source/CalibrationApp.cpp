@@ -17,8 +17,12 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/transform.hpp>
 
-CalibrationApp::CalibrationApp(std::shared_ptr<Settings> settings, std::shared_ptr<View> view)
-    : Application(settings, view)
+CalibrationApp::CalibrationApp(std::shared_ptr<Settings> settings,
+    std::shared_ptr<Events> localEvents,
+    std::shared_ptr<Events> globalEvents,
+    std::shared_ptr<Performances> performances,
+    std::shared_ptr<Viewport> viewport)
+    : Application(settings, localEvents, globalEvents, performances, viewport)
 {
     // Read XML parameters
     if (mSettings->GetTmpMaxVal(TEMPLATE_PREFIX "1.txt", &mTemplateWidth) == -1) {
@@ -66,6 +70,13 @@ CalibrationApp::CalibrationApp(std::shared_ptr<Settings> settings, std::shared_p
         mGrids.push_back(grid);
     }
 
+    // UI
+    static const int32_t BarPosY = 90;
+    mProgressBar = mUI->AddProgressBar("ProgressBar.png", (mWidth - 1259) / 2, BarPosY, 1259, 62);
+    mProgressBar->AddKey(0.0f, 63);
+    mUI->AddButton("Next.png", mWidth - 30 - 62, BarPosY, 62, 62, EventType::Next);
+    mUI->AddButton("Previous.png", 30, BarPosY, 62, 62, EventType::Previous);
+
     LogInfo("Calibration initialisation done");
 }
 
@@ -75,12 +86,12 @@ void CalibrationApp::Update(std::vector<std::shared_ptr<Texture>> videoTextures)
     Render(videoTextures);
 }
 
-void CalibrationApp::OnEvent(const Event& inEvent)
+void CalibrationApp::OnEvent(const Event& event)
 {
     // Handle events
-    switch (inEvent.Type) {
+    switch (event.Type) {
     case EventType::KeyPress:
-        switch (inEvent.KeyValue) {
+        switch (event.KeyValue) {
         case Key::Esc:
             // Quit
             LogInfo("The exit key was pressed");
@@ -91,7 +102,7 @@ void CalibrationApp::OnEvent(const Event& inEvent)
             if (mState < ViewState::Result) {
                 mStateRequested = (ViewState)((int)mState + 1);
             } else {
-                RequestQuit();
+                mStateRequested = ViewState::Fisheye;
             }
             break;
         case Key::Left:
@@ -120,7 +131,23 @@ void CalibrationApp::OnEvent(const Event& inEvent)
         if (mState < ViewState::Result) {
             mStateRequested = (ViewState)((int)mState + 1);
         } else {
-            RequestQuit();
+            mStateRequested = ViewState::Fisheye;
+        }
+        break;
+    // Global events
+    case EventType::CloseView:
+        RequestQuit();
+        break;
+    case EventType::Next:
+        if (mState < ViewState::Result) {
+            mStateRequested = (ViewState)((int)mState + 1);
+        } else {
+            mStateRequested = ViewState::Fisheye;
+        }
+        break;
+    case EventType::Previous:
+        if (mState > ViewState::Fisheye) {
+            mStateRequested = (ViewState)((int)mState - 1);
         }
         break;
     default:
@@ -133,31 +160,40 @@ void CalibrationApp::Process(std::vector<std::shared_ptr<Texture>> videoTextures
     if (mStateRequested != mState) {
         mState = mStateRequested;
         PrintState();
+        mProgress = mState / (float)(StatesCount - 1);
+        mProgressBar->SetProgress(mProgress);
 
         switch (mState) {
         case ViewState::Fisheye:
+            mProgressBar->SetColor(color::Green);
             break;
 
         case ViewState::Defisheye:
             GetDefisheye();
+            mProgressBar->SetColor(color::Green);
             break;
 
-        case ViewState::Contours:
-            GetContours(videoTextures);
+        case ViewState::Contours: {
+            bool dectected = GetContours(videoTextures);
+            mProgressBar->SetColor(dectected ? color::Green : color::Orange);
             break;
+        }
 
         case ViewState::Grids:
             GetGrids();
             break;
 
-        case ViewState::Result:
+        case ViewState::Result: {
             SaveGrids();
             for (uint i = 0U; i < mCameraCount; i++) {
                 mOverlapMeshes[i]->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1U) + "1");
                 mNonOverlapMeshes[i]->Load(VERTICES_DIR ARRAY_PREFIX + std::to_string(i + 1U) + "2");
             }
+            Event event;
+            event.Type = EventType::CalibrationDone;
+            mEvents->PostEvent(event);
             break;
-
+        }
         default:
             LogError("Unknown View State");
             break;
@@ -170,18 +206,18 @@ void CalibrationApp::Render(std::vector<std::shared_ptr<Texture>> videoTextures)
 {
     glDisable(GL_BLEND);
     glDisable(GL_DEPTH_TEST);
-    mView->BindFramebuffer(0);
+    Graphics::BindFramebufferDefault();
 
     if (mState != ViewState::Result) {
         for (uint i = 0U; i < mCameraCount; i++) {
-            mView->ViewportCorner(i);
+            mViewport->SetCorner(i);
             if (auto texture = videoTextures[i]; texture != nullptr) {
                 ProgramTexturedQuad& program = texture->IsExternalOES() ? mProgramQuadExt : mProgramQuad;
                 program.Use();
                 program.SetGain(1.0f);
                 program.SetTexture(texture);
                 if (mState == ViewState::Fisheye) {
-                    mView->RenderQuad();
+                    mQuad.Render();
                 } else {
                     mCornerMeshes[i]->Render(RenderPrimitive::Triangle);
                 }
@@ -191,22 +227,24 @@ void CalibrationApp::Render(std::vector<std::shared_ptr<Texture>> videoTextures)
 
     if (mState == ViewState::Contours) {
         mProgramLine.Use();
+        mProgramLine.SetGain(glm::value_ptr(color::Yellow));
         for (uint i = 0U; i < mCameraCount; i++) {
-            mView->ViewportCorner(i);
+            mViewport->SetCorner(i);
             mContoursMeshes[i]->Render(RenderPrimitive::Line);
         }
     }
 
     if (mState == ViewState::Grids) {
         mProgramLine.Use();
+        mProgramLine.SetGain(glm::value_ptr(color::Yellow));
         for (uint i = 0U; i < mCameraCount; i++) {
-            mView->ViewportCorner(i);
+            mViewport->SetCorner(i);
             mGridMeshes[i]->Render(RenderPrimitive::Point);
         }
     }
 
     if (mState == ViewState::Result) {
-        mView->ViewportFull();
+        mViewport->SetFull();
         float gain[4] = { 1.0f, 1.0f, 1.0f, 0.5f };
         mProgram.SetGain(gain);
         for (uint i = 0U; i < mCameraCount; i++) {
@@ -305,9 +343,12 @@ bool CalibrationApp::GetContours(std::vector<std::shared_ptr<Texture>> videoText
                 mContoursMeshes[i]->LoadVertices((const float3*)contours, size / 3);
                 free(contours);
             } else {
-                LogError("Getting countours failed");
+                LogError("Creating countours mesh failed");
                 return false;
             }
+        } else {
+            LogError("Getting countours failed");
+            return false;
         }
     }
     return true;

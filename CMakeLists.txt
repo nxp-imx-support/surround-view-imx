@@ -35,6 +35,12 @@ if(NOT DEFINED SETTINGS_DEFAULT_SRC)
 endif()
 option(SETTINGS_GENERATE_ALL "Generate Settings.xml for all configuration" ON)
 
+# Option to use dual view preset (render-calib)
+option(USE_DUALVIEW "Use Dual View preset" OFF)
+
+# Option to enable/disable VSYNC
+option(USE_VSYNC "Enable VSYNC (linux only)" ON)
+
 # Global variables
 set(BINARY_NAME "SV3D-${WINDOWING_SYSTEM}")
 set(INSTALL_DIRECTORY ${PROJECT_NAME})
@@ -85,6 +91,11 @@ target_link_libraries(SV3D LibXml2::LibXml2)
 
 # GLM
 find_package(GLM REQUIRED)
+target_compile_definitions(
+    SV3D
+    PRIVATE
+    GLM_ENABLE_EXPERIMENTAL
+)
 target_link_libraries(SV3D GLM::GLM)
 
 # OpenGLES
@@ -131,10 +142,8 @@ else ()
     install(TARGETS SV3D DESTINATION ${INSTALL_DIRECTORY})
 endif()
 
-# Applications and Framework
+# Sub projects
 add_subdirectory("App")
 add_subdirectory("Framework")
-if(${WINDOWING_SYSTEM} STREQUAL "Android")
-    add_subdirectory("GUI/Android")
-endif()
+add_subdirectory("GUI")
 add_subdirectory("Presets")

@@ -14,6 +14,15 @@
 #include <GLES2/gl2ext.h>
 // clang-format on
 
+#include <glm/gtc/type_ptr.hpp>
+
+namespace color {
+static const glm::vec4 Green(0.0f, 0.665f, 0.0f, 1.0f);
+static const glm::vec4 Orange(1.0f, 0.455, 0.0f, 1.0f);
+static const glm::vec4 Yellow(1.0f, 0.847f, 0.0f, 1.0f);
+static const glm::vec4 White(1.0f, 1.0f, 1.0f, 1.0f);
+};
+
 enum class Format
 {
     GREY8,
@@ -24,46 +33,12 @@ enum class Format
 class Graphics
 {
 public:
-    static inline GLuint GetGLFormat(Format format)
-    {
-        GLenum glFormat;
-        switch (format) {
-        case Format::GREY8:
-            glFormat = GL_LUMINANCE;
-            break;
-        case Format::RGB8:
-            glFormat = GL_RGB;
-            break;
-        case Format::RGBA8:
-            glFormat = GL_RGBA;
-            break;
-        default:
-            glFormat = GL_RGB;
-            break;
-        }
-        return glFormat;
-    }
-
-    static inline GLenum GetGLInternalFormat(Format format)
-    {
-        // Assume always using uint_8 data type
-        GLenum glInternalFormat;
-        switch (format) {
-        case Format::GREY8:
-            glInternalFormat = GL_LUMINANCE;
-            break;
-        case Format::RGB8:
-            glInternalFormat = GL_RGB8;
-            break;
-        case Format::RGBA8:
-            glInternalFormat = GL_RGBA8;
-            break;
-        default:
-            glInternalFormat = GL_RGB8;
-            break;
-        }
-        return glInternalFormat;
-    }
+    static GLuint GetGLFormat(Format format);
+    static GLenum GetGLInternalFormat(Format format);
+    static void Clear(float r = 0.0f, float g = 0.0f, float b = 0.0f, float a = 1.0f);
+    static void BindFramebuffer(uint32_t id);
+    static void BindFramebufferDefault();
+    static void Finish(void);
 };
 
 #if USE_VIV

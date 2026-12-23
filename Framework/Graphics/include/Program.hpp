@@ -19,7 +19,7 @@ constexpr const char* Texture2D = "uniform sampler2D uTexture; \n";
 #ifdef IMX8
 constexpr const char* TextureExternal = "uniform sampler2D uTexture; \n";
 #else
-constexpr const char* TextureExternal = "#extension GL_OES_EGL_image_external : require\n"
+constexpr const char* TextureExternal = "#extension GL_OES_EGL_image_external_essl3 : require\n"
                                         "uniform samplerExternalOES uTexture; \n";
 #endif
 }

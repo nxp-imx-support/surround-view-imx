@@ -75,7 +75,7 @@ wl_surface* WaylandShellXdg::CreateSurface(Wayland* wayland)
     xdg_surface_add_listener(mSurface, &mSurfaceListener, this);
 
     mTopLevel = xdg_surface_get_toplevel(mSurface);
-    xdg_toplevel_set_title(mTopLevel, "RRR");
+    xdg_toplevel_set_title(mTopLevel, "SV3D");
 
     std::string appId = wayland->GetAppId();
     LogDebug("Setting app ID to: %s", appId.c_str());

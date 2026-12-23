@@ -39,7 +39,7 @@ constexpr const char s_v_shader_model[] =
     "uniform mat3 uNormalMat; \n"
     "\n"
     "// light \n"
-    "const vec3 lightPosition = vec3( 0.0, 0.0, 20.0 ); \n"
+    "const vec3 lightPosition = vec3( 5.0, 0.0, 20.0 ); \n"
     "\n"
     "// material \n"
     "\n"
@@ -69,8 +69,9 @@ constexpr const char s_v_shader_line[] =
 // To render wireframe meshes
 constexpr const char FragColor[] =
     "layout(location = 0) out vec4 fragColor; \n"
+    "uniform vec4 uGain; \n"
     "void main() {"
-    "    fragColor = vec4(1.0, 1.0, 0.0, 1.0);"
+    "    fragColor = uGain;"
     "}";
 
 // Fragment shader texture and gain
@@ -97,22 +98,41 @@ constexpr const char FragTextureMask[] =
     "    fragColor = vec4(color.rgb, texture(uMask, TexCoord).r * color.a) * uGain; \n"
     "}\n";
 
+// Fragment shader with texture, and color mask on [0;x]
+// To render progress bar
+constexpr const char FragTextureColorX[] =
+    "in vec2 TexCoord; \n"
+    "out vec4 fragColor; \n"
+    "uniform vec4 uGain; \n"
+    "void main() \n"
+    "{\n"
+    "    vec4 color = texture(uTexture, TexCoord) ; \n"
+    "    if (TexCoord.x < uGain.a) { \n"
+    "        fragColor.rgb = color.rgb * uGain.rgb;\n"
+    "    } else { \n"
+    "        fragColor.rgb = color.rgb; \n"
+    "    } \n"
+    "    fragColor.a = color.a; \n"
+    "}\n";
+
 // Fragment shader with Phong lighting
 // To render car 3D model
 constexpr const char FragPhong[] =
     "uniform vec3 uAmbient; \n"
     "uniform vec3 uDiffuse; \n"
     "uniform vec3 uSpecular; \n"
+    "uniform float uShininess; \n"
+    "uniform float uAlpha; \n"
     "\n"
-    "in vec3 eyePosition, eyeNormal, eyeLight; \n"
+    "in highp vec3 eyePosition, eyeNormal, eyeLight; \n"
     "\n"
     "out vec4 fragColor; \n"
     "\n"
-    "vec3 lightColor = vec3(1.0); \n"
+    "vec3 lightColor = vec3(0.6); \n"
     "void main() \n"
     "{ \n"
-    "    vec3 N = normalize(eyeNormal); \n"
-    "    vec3 L = normalize(eyeLight-eyePosition); \n"
+    "    highp vec3 N = normalize(eyeNormal); \n"
+    "    highp vec3 L = normalize(eyeLight-eyePosition); \n"
     "    vec3 finalColor = uAmbient; \n"
     "\n"
     "    //Blinn-Phong model \n"
@@ -121,14 +141,14 @@ constexpr const char FragPhong[] =
     "    { \n"
     "\n"
     "        //Phong model \n"
-    "        vec3 V = normalize(-eyePosition); \n"
-    "        vec3 R = reflect(-L, N); \n"
-    "        float spec = pow(max(0.0, dot(R, V)), 128.0); \n"
+    "        highp vec3 V = normalize(-eyePosition); \n"
+    "        highp vec3 R = reflect(-L, N); \n"
+    "        float spec = pow(max(0.0, dot(R, V)), uShininess); \n"
     "\n"
     "        finalColor += lightColor * (uSpecular * spec + uDiffuse * lambertTerm); \n"
     "    } \n"
     "\n"
-    "    fragColor = vec4(finalColor, 1.0); \n"
+    "    fragColor = vec4(finalColor, uAlpha); \n"
     "} \n";
 
 // Fragment shader with color only
