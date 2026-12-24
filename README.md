@@ -320,6 +320,21 @@ The Android app follows the same workflow as the Linux version described in [SVA
 >
 > `setenv append_bootconfig androidboot.camera.layout=mbcam`
 
+### 6 Pedestrian Detection and MSAA Settings
+
+Before starting the application, edit `Content/Settings.xml` to configure pedestrian detection and multisample anti-aliasing (MSAA).
+
+> **NOTE:** Pedestrian detection is enabled by default (`enable_detection=1`), and MSAA defaults to `8` (`msaa=8`). These default settings differ from the performance measurement settings documented below.
+
+| Setting | Value | Description |
+| --- | --- | --- |
+| `enable_detection` | `0` | Disable pedestrian detection. |
+| `enable_detection` | `1` (default) | Enable pedestrian detection. |
+| `msaa` | `8` (default) | Improve anti-aliasing for smoother edges; GPU utilization may increase. |
+| `msaa` | `0`, `4`, `8`, `16` | Recommended configuration values; choose according to visual quality and GPU performance requirements. |
+
+Find `enable_detection` in `Content/Settings.xml` and set it to `0` or `1` to disable or enable pedestrian detection. Recommended `msaa` values are `0`, `4`, `8`, and `16`; Adjust `msaa` according to your application's visual quality and GPU performance requirements. Save the file and restart the application for the changes to take effect.
+
 ## 4 Results
 
 Here is the demo using camera input:
@@ -342,7 +357,7 @@ CPU | 61.9% (out of 600%) | Lock to performance mode
 GPU | 44.98% | Lock to 1GHz
 Memory bandwidth | 5379.3 MB/s | Global R+W
 
-*Test environment: i.MX95 EVK L6.18.54 + uguzzi IPA. Measured with AI detection enabled and exposure correction disabled.*
+*Test environment: i.MX95 EVK L6.18.54 + uguzzi IPA. Measured with AI detection and exposure correction disabled, and MSAA was changed from 8 to 0. These settings are configured in `Content/Settings.xml`.*
 
 ## 5. Release Notes
 
